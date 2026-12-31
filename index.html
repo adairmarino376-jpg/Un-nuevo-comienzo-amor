@@ -18,6 +18,15 @@ footer{text-align:center;color:#cdb8df;padding:35px 0 10px;font-size:.9rem}
 #fireworks{position:fixed;inset:0;pointer-events:none;z-index:5}
 .modal{position:fixed;inset:0;background:#0d0719ee;z-index:10;display:none;place-items:center;padding:20px}.modal.open{display:grid}.modalbox{max-width:520px;text-align:center;background:linear-gradient(145deg,#442052,#211237);border:1px solid #ffffff3a;border-radius:25px;padding:28px;box-shadow:0 20px 80px #0009}.modalbox h2{color:#ffc1e7}
 @media(max-width:600px){main{padding-left:15px;padding-right:15px}.hero{min-height:82vh}.panel{padding:17px}.photo img{height:190px}}
+
+.editor-launch{position:fixed;left:12px;bottom:14px;z-index:20;background:#fff;color:#32143f;border:0;font-size:.82rem;padding:10px 14px}
+#editorPanel{display:none;position:relative;z-index:15;margin:25px auto 40px;max-width:760px;background:#211237;border:1px solid #ffb9e466;border-radius:22px;padding:18px;box-shadow:0 15px 55px #0008}
+#editorPanel.open{display:block}.editor-panel h2{margin-top:0}.editor-grid{display:grid;grid-template-columns:1fr;gap:12px}
+#editorPanel label{display:block;color:#f7c9e8;font-size:.88rem;margin:8px 0 5px}
+#editorPanel input,#editorPanel textarea{width:100%;border:1px solid #ffffff44;border-radius:12px;background:#160d2c;color:white;padding:12px;font:inherit}
+#editorPanel textarea{min-height:90px;resize:vertical}.editor-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.editor-note{font-size:.82rem;color:#e1cde9;line-height:1.5}.editor-item{border:1px solid #ffffff22;padding:12px;border-radius:14px;margin:10px 0}
+.photo-card{overflow:hidden}.photo-card img{width:100%;height:220px;object-fit:cover;border-radius:14px}
 </style></head>
 <body>
 <canvas id="fireworks"></canvas>
@@ -32,8 +41,13 @@ footer{text-align:center;color:#cdb8df;padding:35px 0 10px;font-size:.9rem}
   <p class="hint">Con todo mi cariño, para ti.</p>
  </div>
 </header>
+<section id="recuerdos" style="display:none">
+ <h2 class="section-title">Nuestros recuerdos 📸</h2>
+ <p class="lead">Momentos que quiero guardar contigo.</p>
+ <div class="grid" id="photos"></div>
+</section>
 <section id="regalos">
- <h2 class="section-title">Tres regalitos para ti 🎁</h2><p class="lead">Toca cada regalo para descubrir tu sorpresa.</p>
+ <h2 class="section-title">Un regalo sorpresa para ti 🎁</h2><p class="lead">Toca el regalo para descubrir tu sorpresa.</p>
  <div class="grid" id="gifts"></div>
 </section>
 <section id="secretos">
@@ -47,6 +61,52 @@ footer{text-align:center;color:#cdb8df;padding:35px 0 10px;font-size:.9rem}
 <footer id="signature">Hecho con amor, especialmente para ti. 💗</footer>
 </main>
 <div class="modal" id="modal"><div class="modalbox"><div style="font-size:3.8rem">💌</div><h2 id="modalTitle">Para la persona más especial</h2><p id="modalText">Que este nuevo año nos regale muchos momentos bonitos.</p><button id="closeModal">Seguir descubriendo 💕</button></div></div>
+
+<button class="editor-launch" id="editorLaunch">✏️ Editar mi página</button>
+<div id="editorPanel">
+ <h2>💗 Tu editor privado</h2>
+ <p class="editor-note">Cambia los textos, agrega regalos, secretos y fotos. Pulsa “Descargar página actualizada” y vuelve a subir el archivo a GitHub para que los cambios se vean en el enlace público.</p>
+ <div class="editor-grid">
+  <div><label>Nombre de tu novia</label><input id="edNombre" placeholder="Mi amor"></div>
+  <div><label>Tu nombre o firma</label><input id="edTuNombre" placeholder="Tu nombre"></div>
+  <div><label>Título principal</label><input id="edTitulo"></div>
+  <div><label>Frase de bienvenida</label><textarea id="edSubtitulo"></textarea></div>
+  <div><label>Carta romántica</label><textarea id="edCarta" rows="7"></textarea></div>
+  <div><label>Color rosa</label><input id="edPink" type="color" value="#ff83c8"></div>
+  <div><label>Color morado</label><input id="edViolet" type="color" value="#a78bfa"></div>
+  <div class="editor-item">
+   <strong>🎁 Agregar un regalo</strong>
+   <label>Título del regalo</label><input id="newGiftTitle" placeholder="Una sorpresa para ti">
+   <label>Mensaje al abrirlo</label><textarea id="newGiftMessage" placeholder="Escribe tu sorpresa..."></textarea>
+   <label>Emoji</label><input id="newGiftEmoji" value="🎁">
+   <div class="editor-actions"><button type="button" id="addGift">Agregar regalo</button></div>
+  </div>
+  <div class="editor-item">
+   <strong>🔐 Agregar un mensaje secreto</strong>
+   <label>Título</label><input id="newSecretTitle" placeholder="Un secreto para ti">
+   <label>Mensaje</label><textarea id="newSecretMessage" placeholder="Escribe el mensaje..."></textarea>
+   <div class="editor-actions"><button type="button" id="addSecret">Agregar secreto</button></div>
+  </div>
+  <div class="editor-item">
+   <strong>📸 Agregar fotos</strong>
+   <label>Elige una o varias fotos del celular</label><input id="photoUpload" type="file" accept="image/*" multiple>
+   <p class="editor-note">Las fotos se comprimen para que el archivo no pese demasiado.</p>
+   <div id="photoList" class="editor-note"></div>
+  </div>
+  <div class="editor-item">
+   <strong>🎵 Música (opcional)</strong>
+   <label>Selecciona un MP3</label><input id="musicUpload" type="file" accept="audio/mpeg,audio/mp3,audio/*">
+   <p class="editor-note" id="musicStatus">No has agregado música.</p>
+  </div>
+ </div>
+ <div class="editor-actions">
+  <button type="button" id="saveDraft">Guardar en este celular</button>
+  <button type="button" id="exportPage">Descargar página actualizada</button>
+  <button type="button" class="secondary" id="closeEditor">Cerrar editor</button>
+ </div>
+ <p class="editor-note">Importante: “Guardar en este celular” guarda un borrador solo en este navegador. Para actualizar la página que ve tu novia, descarga el archivo y reemplaza el index.html de GitHub.</p>
+</div>
+
 <audio id="music" loop></audio>
 <div style="position:fixed;right:14px;bottom:14px;z-index:4"><button class="secondary" id="musicBtn">♫ Activar música</button></div>
 <script>
@@ -65,7 +125,10 @@ const CONFIG = {
     {titulo:"Un pequeño secreto", mensaje:"A veces sonrío mirando nuestras fotos y recordando lo bonito que es tenerte."},
     {titulo:"Para cuando lo necesites", mensaje:"Nunca dudes de lo mucho que vales ni de lo especial que eres para mí. ✨"}
   ],
-  musica: "" // Opcional: agrega un archivo MP3 si después quieres música.
+  musica: "",
+  fotos: [],
+  rosa: "#ff83c8",
+  morado: "#a78bfa" // Colores iniciales.
 };
 document.title = CONFIG.titulo;
 document.getElementById("heroTitle").textContent = CONFIG.titulo;
@@ -73,11 +136,7 @@ document.getElementById("heroSubtitle").textContent = CONFIG.subtitulo;
 document.getElementById("letterText").textContent = CONFIG.carta + "\n\n" + CONFIG.tuNombre;
 document.getElementById("signature").textContent = "Hecho con amor por " + CONFIG.tuNombre + " 💗";
 if (CONFIG.musica) document.getElementById("music").src = CONFIG.musica;
-const gallery=document.getElementById("gallery");
-CONFIG.recuerdos.forEach((r,i)=>{const d=document.createElement("div");d.className="panel";const img=document.createElement("img");img.src=r.foto;img.alt=r.texto;img.onerror=()=>{img.remove();const p=document.createElement("div");p.className="photo";p.innerHTML='<div><span>📷</span><br>Agrega tu foto '+(i+1)+' en la carpeta fotos</div>';d.prepend(p)};d.append(img);const cap=document.createElement("p");cap.className="center";cap.textContent=r.texto;d.append(cap);gallery.append(d)});
 function makeReveal(container,item,emoji){const d=document.createElement("div");d.className="panel gift";d.innerHTML=`<div class="emoji">${emoji}</div><strong>${item.titulo}</strong><button class="secondary">Descubrir</button><div class="secret"></div>`;const b=d.querySelector("button"),s=d.querySelector(".secret");b.onclick=()=>{s.textContent=item.mensaje;s.style.display="block";b.textContent="Descubierto 💗";b.disabled=true};container.append(d)}
-CONFIG.regalos.forEach(x=>makeReveal(document.getElementById("gifts"),x,x.emoji));
-CONFIG.secretos.forEach(x=>makeReveal(document.getElementById("secrets"),x,"🔒"));
 const modal=document.getElementById("modal");function open(){modal.classList.add("open")}document.getElementById("openLetter").onclick=open;document.getElementById("envelope").onclick=open;document.getElementById("envelope").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};document.getElementById("closeModal").onclick=()=>modal.classList.remove("open");
 const audio=document.getElementById("music"),musicBtn=document.getElementById("musicBtn");musicBtn.onclick=async()=>{if(audio.paused){try{if(!audio.src){alert("La página ya funciona sin archivos extra. Para agregar música, edita CONFIG.musica e incluye un MP3.");return}await audio.play();musicBtn.textContent="♫ Pausar música"}catch(e){alert("No se pudo reproducir la música. Revisa el archivo MP3.")}}else{audio.pause();musicBtn.textContent="♫ Activar música"}};
 setInterval(()=>{const h=document.createElement("div");h.className="floating";h.textContent=["💗","💖","💕","✨"][Math.floor(Math.random()*4)];h.style.left=Math.random()*100+"vw";h.style.fontSize=(18+Math.random()*22)+"px";h.style.animationDuration=(5+Math.random()*4)+"s";document.body.append(h);setTimeout(()=>h.remove(),9500)},850);
@@ -85,4 +144,81 @@ const canvas=document.getElementById("fireworks"),ctx=canvas.getContext("2d");le
 function burst(x,y){for(let i=0;i<75;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*5;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:70+Math.random()*35,h:Math.random()*60+290})}}
 function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--;ctx.fillStyle=`hsla(${p.h},100%,70%,${p.life/100})`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()});requestAnimationFrame(animate)}animate();
 document.getElementById("finale").onclick=()=>{for(let i=0;i<7;i++)setTimeout(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight*.65),i*250);document.getElementById("finale").textContent="Que este año sea nuestro ✨💗";};
+
+// Editor integrado: contraseña inicial 1234 (cámbiala en EDIT_PASSWORD).
+const EDIT_PASSWORD = "1234";
+const CONFIG_KEY = "sorpresa_editor_config_v1";
+function applyConfig(){
+ document.title=CONFIG.titulo;
+ document.getElementById("heroTitle").textContent=CONFIG.titulo;
+ document.getElementById("heroSubtitle").textContent=CONFIG.subtitulo;
+ document.getElementById("letterText").textContent=CONFIG.carta+"\n\n"+CONFIG.tuNombre;
+ document.getElementById("signature").textContent="Hecho con amor por "+CONFIG.tuNombre+" 💗";
+ document.documentElement.style.setProperty("--pink",CONFIG.rosa||"#ff83c8");
+ document.documentElement.style.setProperty("--violet",CONFIG.morado||"#a78bfa");
+ const gifts=document.getElementById("gifts"); gifts.innerHTML="";
+ (CONFIG.regalos||[]).forEach(x=>makeReveal(gifts,x,x.emoji||"🎁"));
+ const secrets=document.getElementById("secrets"); secrets.innerHTML="";
+ (CONFIG.secretos||[]).forEach(x=>makeReveal(secrets,x,"🔒"));
+ const photos=document.getElementById("photos"), section=document.getElementById("recuerdos");
+ photos.innerHTML="";
+ (CONFIG.fotos||[]).forEach((src,i)=>{const d=document.createElement("div");d.className="panel photo-card";const im=document.createElement("img");im.src=src;im.alt="Recuerdo "+(i+1);d.append(im);photos.append(d)});
+ section.style.display=(CONFIG.fotos&&CONFIG.fotos.length)?"block":"none";
+ const au=document.getElementById("music");if(CONFIG.musica){au.src=CONFIG.musica}else{au.removeAttribute("src");au.load()}
+}
+function fillEditor(){
+ document.getElementById("edNombre").value=CONFIG.nombre||"";
+ document.getElementById("edTuNombre").value=CONFIG.tuNombre||"";
+ document.getElementById("edTitulo").value=CONFIG.titulo||"";
+ document.getElementById("edSubtitulo").value=CONFIG.subtitulo||"";
+ document.getElementById("edCarta").value=CONFIG.carta||"";
+ document.getElementById("edPink").value=CONFIG.rosa||"#ff83c8";
+ document.getElementById("edViolet").value=CONFIG.morado||"#a78bfa";
+ document.getElementById("photoList").textContent=(CONFIG.fotos||[]).length+" foto(s) agregada(s).";
+ document.getElementById("musicStatus").textContent=CONFIG.musica?"Música agregada.":"No has agregado música.";
+}
+function updateBasic(){
+ CONFIG.nombre=document.getElementById("edNombre").value;
+ CONFIG.tuNombre=document.getElementById("edTuNombre").value;
+ CONFIG.titulo=document.getElementById("edTitulo").value;
+ CONFIG.subtitulo=document.getElementById("edSubtitulo").value;
+ CONFIG.carta=document.getElementById("edCarta").value;
+ CONFIG.rosa=document.getElementById("edPink").value;
+ CONFIG.morado=document.getElementById("edViolet").value;
+ applyConfig();
+}
+document.getElementById("editorLaunch").onclick=()=>{
+ const pass=prompt("Contraseña para editar (inicial: 1234):");
+ if(pass===EDIT_PASSWORD){fillEditor();document.getElementById("editorPanel").classList.add("open");document.getElementById("editorPanel").scrollIntoView({behavior:"smooth"})}
+ else if(pass!==null) alert("Contraseña incorrecta 💗");
+};
+["edNombre","edTuNombre","edTitulo","edSubtitulo","edCarta","edPink","edViolet"].forEach(id=>document.getElementById(id).addEventListener("change",updateBasic));
+document.getElementById("addGift").onclick=()=>{
+ const titulo=document.getElementById("newGiftTitle").value.trim(),mensaje=document.getElementById("newGiftMessage").value.trim(),emoji=document.getElementById("newGiftEmoji").value.trim()||"🎁";
+ if(!titulo||!mensaje){alert("Escribe el título y el mensaje del regalo.");return}
+ CONFIG.regalos.push({emoji,titulo,mensaje});applyConfig();document.getElementById("newGiftTitle").value="";document.getElementById("newGiftMessage").value="";alert("¡Regalo agregado! 💝");
+};
+document.getElementById("addSecret").onclick=()=>{
+ const titulo=document.getElementById("newSecretTitle").value.trim(),mensaje=document.getElementById("newSecretMessage").value.trim();
+ if(!titulo||!mensaje){alert("Escribe el título y el mensaje secreto.");return}
+ CONFIG.secretos.push({titulo,mensaje});applyConfig();document.getElementById("newSecretTitle").value="";document.getElementById("newSecretMessage").value="";alert("¡Mensaje secreto agregado! 🔐");
+};
+function fileToDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+function compressPhoto(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.78))};img.onerror=reject;img.src=url})}
+document.getElementById("photoUpload").onchange=async e=>{for(const f of e.target.files){try{CONFIG.fotos=CONFIG.fotos||[];CONFIG.fotos.push(await compressPhoto(f))}catch(err){alert("No se pudo cargar una foto.")}}applyConfig();fillEditor();e.target.value=""};
+document.getElementById("musicUpload").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>6*1024*1024){alert("El MP3 debe pesar menos de 6 MB para que el archivo final sea manejable.");e.target.value="";return}CONFIG.musica=await fileToDataURL(f);applyConfig();fillEditor()};
+document.getElementById("saveDraft").onclick=()=>{updateBasic();localStorage.setItem(CONFIG_KEY,JSON.stringify(CONFIG));alert("Borrador guardado en este celular. Para publicarlo, descarga la página actualizada.")};
+document.getElementById("exportPage").onclick=()=>{
+ updateBasic();
+ let html="<!doctype html>\n"+document.documentElement.outerHTML;
+ const replacement="const CONFIG = "+JSON.stringify(CONFIG,null,2)+";";
+ html=html.replace(/const CONFIG = \{[\s\S]*?\n\};/,replacement);
+ const blob=new Blob([html],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="index.html";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+document.getElementById("closeEditor").onclick=()=>document.getElementById("editorPanel").classList.remove("open");
+// Load a local draft if one exists.
+try{const saved=localStorage.getItem(CONFIG_KEY);if(saved){const parsed=JSON.parse(saved);Object.assign(CONFIG,parsed)}}catch(e){}
+applyConfig();
+
 </script></body></html>
